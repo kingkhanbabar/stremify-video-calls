@@ -123,9 +123,16 @@ const HomePage = () => {
                       <div className="flex items-center gap-3">
                         <div className="avatar size-16 rounded-full">
                           <img
-                            src={user.profilePic || "/avatar.png"}
-                            alt={user.fullName}
-                          />
+  src={user.profilePic || "/avatar.png"}
+  alt={user.fullName}
+  className="size-16 rounded-full"
+  referrerPolicy="no-referrer"
+  onError={(e) => {
+    e.target.onerror = null;
+    e.target.src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${user._id}`;
+  }}
+/>
+
                         </div>
 
                         <div>

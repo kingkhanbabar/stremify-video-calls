@@ -33,7 +33,7 @@ const ChatPage = () => {
   const { data: tokenData } = useQuery({
     queryKey: ["streamToken"],
     queryFn: getStreamToken,
-    enabled: !!authUser, // this will run only when authUser is available
+    enabled: !!authUser, // run only when authUser is available
   });
 
   useEffect(() => {
@@ -45,21 +45,21 @@ const ChatPage = () => {
 
         const client = StreamChat.getInstance(STREAM_API_KEY);
 
+        // ✅ FIX AVATAR: fallback to DiceBear if iran.liara.run fails
+        const safeAvatar = authUser.profilePic?.includes("iran.liara.run")
+          ? `https://api.dicebear.com/7.x/avataaars/svg?seed=${authUser._id}`
+          : authUser.profilePic;
+
         await client.connectUser(
           {
             id: authUser._id,
             name: authUser.fullName,
-            image: authUser.profilePic,
+            image: safeAvatar,
           },
           tokenData.token
         );
 
-        //
         const channelId = [authUser._id, targetUserId].sort().join("-");
-
-        // you and me
-        // if i start the chat => channelId: [myId, yourId]
-        // if you start the chat => channelId: [yourId, myId]  => [myId,yourId]
 
         const currChannel = client.channel("messaging", channelId, {
           members: [authUser._id, targetUserId],
@@ -112,4 +112,5 @@ const ChatPage = () => {
     </div>
   );
 };
+
 export default ChatPage;
